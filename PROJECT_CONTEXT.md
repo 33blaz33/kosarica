@@ -27,7 +27,7 @@ Last reviewed: 2026-11-20
 - Email unsubscribe links use the `DOMAIN` environment variable.
 - `routes/routes.js` contains the JSON API for product tracking, registration/login/logout, profile, product extraction, email unsubscribe, and the cheapest tracked equivalent overview. Authenticated endpoints use the session user.
 - `routes/scrapper.js` extracts product details and prices for Mercator Online, SPAR, dm, and Mimovrste. Hofer is classified as a store on save, but has no corresponding extractor in the inspected code.
-- `jobs/scheduler.js` exports price refresh and email notification jobs and supports direct invocation with `refresh` or `mail` arguments. Its in-process cron schedule definitions are currently commented out; the file has cPanel cron execution notes.
+- `jobs/scheduler.js` exports price refresh and email notification jobs and supports direct invocation with `refresh` or `mail` arguments. The app starts both in-process cron jobs when `CRON_SCHEDULER_ENABLED=true`; `CRON_PRICE_REFRESH_CRON` and `CRON_EMAIL_CRON` default to daily 04:00 and 11:00, respectively, in `CRON_TIMEZONE` (default `Europe/Ljubljana`). The Compose template enables these defaults.
 - `views/pages/` contains EJS pages for home, basket, about, login, register, profile, and overview. Shared EJS pieces are in `views/partials/`.
 
 ## Data model inferred from SQL

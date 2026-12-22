@@ -183,17 +183,32 @@ export const sendMail = async function () {
 };
 
 export function startScheduler() {
-    
-    /*
-    // Ob 4:00 zjutraj
-    cron.schedule('0 4 * * *', async () => {
-        await refreshPrices();
-    });
+    if (process.env.CRON_SCHEDULER_ENABLED !== "true") {
+        console.log("Scheduler disabled.");
+        return;
+    }
 
-    // Ob 11:00 dopoldne
-    cron.schedule('0 11 * * *', async () => {
-        await sendMail();
-    });*/
+    const timezone = process.env.CRON_TIMEZONE || "Europe/Ljubljana";
+    const refreshCron = process.env.CRON_PRICE_REFRESH_CRON || "0 4 * * *";
+    const emailCron = process.env.CRON_EMAIL_CRON || "0 11 * * *";
+
+    cron.schedule(refreshCron, async () => {
+        try {
+            await refreshPrices();
+        } catch (error) {
+            console.error("Scheduled price refresh failed:", error);
+        }
+    }, { timezone });
+
+    cron.schedule(emailCron, async () => {
+        try {
+            await sendMail();
+        } catch (error) {
+            console.error("Scheduled email job failed:", error);
+        }
+    }, { timezone });
+
+    console.log(`Scheduler enabled (${timezone}): refresh "${refreshCron}", email "${emailCron}".`);
 }
 
 // --- IZVRŠILNI BLOK ZA CPANEL CRON ---
